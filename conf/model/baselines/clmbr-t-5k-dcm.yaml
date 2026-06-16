@@ -1,0 +1,10 @@
+pretrained_model_name: StanfordShahLab/clmbr-t-base
+new_model_name: clmbr-t-5k-dcm
+lightning_module: FEMRLightningModule
+model_name_nice: clmbr-t-5k-dcm
+new_vocab: 5000
+batch_size: 1
+early_stopping: loss_epoch
+pretraining_epochs: 1
+max_epochs: 5
+meds_version: "0.1.0"

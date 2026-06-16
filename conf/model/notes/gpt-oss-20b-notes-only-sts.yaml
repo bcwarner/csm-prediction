@@ -1,0 +1,29 @@
+lightning_module: NotesSimilarityLightningModule
+model_name_nice: gpt-oss-20b-notes-only-sts # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 5
+
+lm:
+  pretrained_model_name: openai/gpt-oss-20b
+  base_tokenizer: openai/gpt-oss-20b
+  lora_config:
+    r: 64
+    lora_alpha: 128
+    lora_dropout: 0.05
+    target_modules:
+      - q_proj
+      - k_proj
+      - v_proj
+      - o_proj
+  bnb_config:
+    load_in_4bit: true
+    bnb_4bit_quant_type: nf4
+    bnb_4bit_use_double_quant: true
+    bnb_4bit_compute_dtype: bfloat16
+  freeze: false
+  max_tokens: 4096
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: linear
+ehr:
+  empty_model: true

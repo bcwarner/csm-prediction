@@ -1,0 +1,13 @@
+name: dcm-base-paper
+model_name_nice: dcm-base-paper
+posttrain: true
+lightning_module: WrapperPosttrainingLightningModule
+checkpoint: true
+type: full-ft
+labels: default
+frozen: false
+max_epochs: 5 # change this
+batch_size: 1
+early_stopping: loss/clf
+default_save: true
+meds_version: "0.1.0"

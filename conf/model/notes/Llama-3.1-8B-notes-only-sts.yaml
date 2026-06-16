@@ -1,0 +1,32 @@
+lightning_module: NotesSimilarityLightningModule
+model_name_nice: Llama-3.1-8B-notes-only-sts # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 5
+
+
+gradient_clip_val: 5
+optimizer:
+  name: SophiaG
+  lr: 0.00001587588755936766
+  warmup_steps: 100
+
+lm:
+  pretrained_model_name: meta-llama/Llama-3.1-8B
+  base_tokenizer: meta-llama/Llama-3.1-8B
+#  use_fp16: true
+  lora_config:
+    r: 16
+    lora_dropout: 0.05
+#    r: 64
+#    lora_alpha: 128
+#    lora_dropout: 0.05
+#    target_modules: embed_tokens, q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj
+#    bias: None
+#    task_type: CAUSAL_LM
+  freeze: false
+  max_tokens: 2048
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: linear
+ehr:
+  empty_model: true

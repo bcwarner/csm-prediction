@@ -1,0 +1,8 @@
+/conf/sql/default.yaml
+.env
+wandb/
+lightning_logs/
+multirun/
+.venv/
+__pycache__/
+*.pyc

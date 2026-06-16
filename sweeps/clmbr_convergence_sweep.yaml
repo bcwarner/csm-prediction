@@ -1,0 +1,52 @@
+program: train.py
+method: bayes
+project: dcm-modeling
+metric:
+  goal: maximize
+  name: val/auprc
+
+# Convergence sweep for clmbr-t-base full fine-tune (no LoRA).
+# FEMRLightningModule has no LR scheduler, so warmup_steps is not applicable.
+# pretraining_epochs=1 (from model config) freezes transformer layers during the
+# first epoch; subsequent epochs fine-tune end-to-end.
+# Restricted to 1 epoch per run to stay within compute budget.
+
+parameters:
+  model:
+    value: baselines/clmbr
+
+  model.optimizer.name:
+    values: [AdamW, SophiaG]
+
+  # Learning rate: log-uniform over a range appropriate for full fine-tuning.
+  model.optimizer.lr:
+    distribution: log_uniform_values
+    min: 0.000001   # 1e-6
+    max: 0.0001     # 1e-4
+
+  model.optimizer.weight_decay:
+    values: [0.0, 0.01, 0.1]
+
+  # Gradient clipping.  0.0 = no clipping (Lightning convention).
+  +model.gradient_clip_val:
+    values: [0.0, 1.0, 5.0]
+
+  # Class-balance sampling weight for the majority class.
+  model.max_sample:
+    values: [1, 5, 10]
+
+  # Fixed: 1 epoch only — enough signal for LR/optimizer at this compute budget.
+  model.max_epochs:
+    value: 1
+  model.checkpoint:
+    value: false
+  model.limit_test_batches:
+    value: 0
+  +no_eval:
+    value: true
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args_no_hyphens}

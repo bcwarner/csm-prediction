@@ -1,0 +1,41 @@
+program: train.py
+method: bayes
+project: dcm-modeling
+metric:
+  goal: maximize
+  name: val/auprc
+
+# Sweep for CombinedLightningModule (EHR + notes) variants.
+# Covers the combination gate architecture and the L2 gate penalty that
+# prevents BimodalGate from saturating to a single modality.
+# gate_penalty_weight is only meaningful for BimodalGate; it is a no-op for
+# MultilayerCrossAttention* since those have no scalar gate to penalize.
+
+parameters:
+  model:
+    values:
+      - notes/Llama-3.2-1B-clmbr-sts
+
+  +model.combination_gate:
+    value: BimodalGate
+
+  # L2 penalty pushing BimodalGate toward 0.5 (balanced modality weighting).
+  # Set to 0.0 when sweeping MultilayerCrossAttentionLayerNorm to isolate effect.
+  +model.gate_penalty_weight:
+    values: [0.0, 0.001, 0.01, 0.1]
+
+  # Fixed: keep runs fast and avoid filling disk.
+  model.checkpoint:
+    value: false
+  model.max_epochs:
+    value: 1
+  model.limit_test_batches:
+    value: 0
+  +no_eval:
+    value: true
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args_no_hyphens}

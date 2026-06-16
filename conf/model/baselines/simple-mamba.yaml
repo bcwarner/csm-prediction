@@ -1,0 +1,13 @@
+lightning_module: SimpleRNNModel
+model_name_nice: simple-mamba
+context_len: 8192
+hidden_dim: 256
+batch_size: 1
+rnn_type: transformers.MambaModel
+rnn_config_name: transformers.MambaConfig
+rnn_config:
+  hidden_size: ${model.hidden_dim}
+  num_hidden_layers: 8
+early_stopping: loss_epoch
+max_epochs: 5
+meds_version: "0.1.0"

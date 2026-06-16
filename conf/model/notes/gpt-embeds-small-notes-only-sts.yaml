@@ -1,0 +1,20 @@
+lightning_module: OpenAILightningModule
+model_name_nice: gpt-embeds-small-notes-only-sts-it # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 5
+
+lm:
+  base_tokenizer: text-embedding-3-small
+  openai_type: embedding
+  pretrained_model_name: null
+  api_url: https://api.openai.wustl.edu/models/v1/embeddings
+  model: text-embedding-3-small
+  max_tokens: 8191
+  embed_size: 1536
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: api
+  freeze: False
+  cache_db: ${paths.openai_cache}/embeddings_small.pkl
+ehr:
+  empty_model: True

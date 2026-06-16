@@ -1,0 +1,12 @@
+pretrained_model_name: StanfordShahLab/clmbr-t-base
+lightning_module: FEMRLightningModule
+model_name_nice: screened-clmbr-t-base
+batch_size: 1
+early_stopping: loss_epoch
+max_epochs: 5
+neurosurgeon_screening:
+  upper:
+    days: 90
+  lower:
+    days: 365
+meds_version: "0.1.0"

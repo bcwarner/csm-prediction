@@ -1,0 +1,13 @@
+pretrained_model_name: StanfordShahLab/clmbr-t-base
+lightning_module: FEMRLightningModule
+model_name_nice: clmbr-t-base
+batch_size: 1
+early_stopping: loss_epoch
+max_epochs: 5
+meds_version: "0.1.0"
+
+gradient_clip_val: 1.0
+optimizer:
+  lr: 0.00000635046085665322
+  name: SophiaG
+  weight_decay: 0.0

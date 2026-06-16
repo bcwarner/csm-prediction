@@ -1,0 +1,26 @@
+program: train.py
+method: grid
+project: dcm-modeling
+metric:
+  goal: minimize
+  name: val/loss_epoch
+
+parameters:
+  model:
+    value: baselines/clmbr
+  model.max_sample:
+    values: [1, 2, 5, 10, 3, null]
+  model.max_epochs:
+    value: 5
+  model.checkpoint:
+    value: false
+  model.limit_test_batches:
+    value: 0
+  +no_eval:
+    value: true
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args_no_hyphens}

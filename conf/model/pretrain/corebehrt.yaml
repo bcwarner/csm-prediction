@@ -1,0 +1,15 @@
+lightning_module: WrapperPretrainingLightningModule
+model_name_nice: corebehrt
+model_class: CoreBEHRTModel
+batch_size: 16
+model_config:
+  vocab_size: -1
+  hidden_size: 192
+  num_hidden_layers: 6
+  num_attention_heads: 6
+  intermediate_size: 64
+  max_position_embeddings: 512
+  type_vocab_size: 2
+  pad_token_id: 0
+task: dcm
+pretrain_skip_positive: true

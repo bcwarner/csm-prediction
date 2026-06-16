@@ -1,0 +1,32 @@
+lightning_module: NotesSimilarityLightningModule
+model_name_nice: meditron-7b-notes-only-sts # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 5
+max_sample: 5
+
+gradient_clip_val: 5.0
+optimizer:
+  name: SophiaG
+  lr: 0.00001664413583859716
+  warmup_steps: 100
+
+
+lm:
+  pretrained_model_name: epfl-llm/meditron-7b
+  base_tokenizer: epfl-llm/meditron-7b
+  freeze: false
+  lora_config:
+    r: 32
+    lora_dropout: 0.1
+#    r: 64
+#    lora_alpha: 128
+#    lora_dropout: 0.05
+#    target_modules: embed_tokens, q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj
+#    bias: None
+#    task_type: CAUSAL_LM
+  max_tokens: 4096
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: linear
+ehr:
+  empty_model: True

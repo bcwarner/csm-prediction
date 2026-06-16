@@ -1,0 +1,34 @@
+lightning_module: CombinedLightningModule
+model_name_nice: Llama-3.2-1B-clmbr-sts # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 5
+#cross_attention_layers: 2
+
+gradient_clip_val: 1
+optimizer:
+  name: AdamW
+  warmup_steps: 100
+  lr: 0.00001544909511055101
+
+lm:
+  pretrained_model_name: ${paths.lm_finetunes}/abstracts_meta-llama_Llama-3.2-1B_2025-01-31
+  base_tokenizer: meta-llama/Llama-3.2-1B
+  lora_config:
+    lora_dropout: 0.05
+    r: 64
+    target_modules: [embed_tokens, q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+#    r: 64
+#    lora_alpha: 128
+#    lora_dropout: 0.05
+#    target_modules: embed_tokens, q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj
+#    bias: None
+#    task_type: CAUSAL_LM
+  freeze: false
+  max_tokens: 4096
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: linear
+ehr:
+  pretrained_model_name: ${paths.checkpoints}/clmbr-t-5k-dcm_180_knn-embed_2026-03-27.ckpt
+  model_class: StanfordShahLab/clmbr-t-base
+  new_model_name: clmbr-t-5k-dcm

@@ -1,0 +1,64 @@
+program: train.py
+method: bayes
+project: dcm-modeling
+metric:
+  goal: maximize
+  name: val/auprc
+
+# Convergence sweep for LoRA-trained notes models (meditron-7b, Llama-3.2-1B,
+# Llama-3.1-8B).  BioGPT full fine-tune is excluded: sweeping
+# model.lm.lora_config.* would add a lora_config key to its config and
+# accidentally enable LoRA (the guard in NotesConcatLightningModule checks
+# "lora_config" in config.model.lm, not model.lm.peft).
+#
+
+parameters:
+  model:
+    values:
+      - notes/meditron-7b-notes-only-sts
+      - notes/Llama-3.2-1B-notes-only-sts
+      - notes/Llama-3.1-8B-notes-only-sts
+
+  model.optimizer.name:
+    values: [AdamW, SophiaG]
+
+  # Learning rate: log-uniform over the range that matters for LoRA fine-tuning.
+  # 1e-4 and above often diverges for 7B; 1e-6 and below is near-frozen.
+  model.optimizer.lr:
+    distribution: log_uniform_values
+    min: 0.00001   # 1e-5
+    max: 0.0005    # 5e-4
+
+  +model.optimizer.warmup_steps:
+    value: 100
+
+  # LoRA rank — affects both capacity and the effective LR scaling
+  # (lora_alpha is set to 2*r in NotesConcatLightningModule, so scaling = 2).
+  +model.lm.lora_config.r:
+    values: [8, 16, 32, 64]
+
+  +model.lm.lora_config.lora_dropout:
+    values: [0.0, 0.05, 0.1]
+
+  # Gradient clipping.  0.0 = no clipping (Lightning convention).
+  # Missing default in config.yaml means this is currently None for all runs.
+  +model.gradient_clip_val:
+    values: [0.0, 1.0, 5.0]
+
+  # Class-balance sampling weight for the majority class.
+  model.max_sample:
+    values: [1, 5, 10]
+
+  # Fixed: keep runs fast and avoid filling disk.
+  model.max_epochs:
+    value: 1
+  model.checkpoint:
+    value: false
+  model.limit_test_batches:
+    value: 0
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args_no_hyphens}

@@ -1,0 +1,25 @@
+lightning_module: NotesSimilarityLightningModule
+model_name_nice: biogpt-notes-only-sts # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 5
+#attention_layers: 2
+
+gradient_clip_val: 5.0
+max_sample: 10
+optimizer:
+  warmup_steps: 100
+  name: AdamW
+  lr: 0.0000284405263745466
+
+
+lm:
+  pretrained_model_name: ${paths.lm_finetunes}/abstracts_microsoft_biogpt_2025-02-03
+  base_tokenizer: microsoft/biogpt
+  freeze: false
+  max_tokens: 1024
+#  max_notes: 4
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  peft: false
+ehr:
+  empty_model: True

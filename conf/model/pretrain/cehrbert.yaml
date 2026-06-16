@@ -1,0 +1,10 @@
+lightning_module: WrapperPretrainingLightningModule
+model_name_nice: cehrbert
+model_class: CEHRBERTModel
+batch_size: 2
+model_config:
+  num_hidden_layers: 32
+  vocab_size: -1
+  include_value_prediction: true
+task: dcm
+pretrain_skip_positive: true

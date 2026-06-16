@@ -1,0 +1,20 @@
+lightning_module: OpenAILightningModule
+model_name_nice: gpt-4o-128k-notes-only-sts-it # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 2
+limit_train_batches: 5
+
+lm:
+  base_tokenizer: gpt-4o
+  openai_type: prompt
+  pretrained_model_name: null
+  api_url: https://api.openai.wustl.edu/base-gpt-4o-128k/v1/chat/completions
+  model: gpt-4o
+  max_tokens: 8191
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: api
+  freeze: False
+  cache_db: ${paths.openai_cache}/completions_128k.pkl
+ehr:
+  empty_model: True

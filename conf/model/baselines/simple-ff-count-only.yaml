@@ -1,0 +1,13 @@
+lightning_module: SimpleRNNModel
+model_name_nice: simple-ff-count-only
+context_len: 8192
+hidden_dim: 256
+batch_size: 1
+rnn_type: CountBasedModelWrapper
+rnn_config:
+  hidden_size: ${model.hidden_dim}
+meds_version: "0.1.0"
+
+characteristics_off: true
+early_stopping: loss_epoch
+max_epochs: 5

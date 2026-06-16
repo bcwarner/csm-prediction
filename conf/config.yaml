@@ -1,0 +1,234 @@
+defaults:
+  - _self_
+  - paths: root
+  - data: bjc
+  - sql: bjc
+  - model: baselines/clmbr
+  - horizon: 6-mo
+  - filters: knn-embed
+  - scorers: pubmedbert-sts
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled
+
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+seed: 02221853
+
+
+paths:
+  checkpoints: ${paths.root}/models/checkpoints/${sql.name}
+  new_model: ${paths.root}/models/checkpoints/${model.new_model_name}
+  logs: ${paths.root}/models/logs/${sql.name}
+  model_cache: ${paths.root}/models/cache
+  results: ${paths.root}/models/results/${sql.name}
+  results_notes: ${paths.root}/models/results_notes/${sql.name}
+  results_new: ${paths.root}/models/results_new
+  plots: ${paths.root}/models/plots/${sql.name}
+  plots_new: ${paths.root}/models/plots_new
+  plots_notes: ${paths.root}/models/plots_notes
+  data: ${paths.root}/data
+  meds_path: ${sql.export_path} #${data.root}/meds
+  patient_split: ${paths.root}/patient_split
+  omop_ontology: ${paths.omop_concepts}/ontology.pkl
+  omop_embeddings: ${paths.data}/omop_embeddings
+  concepts_dict: ${paths.omop_concepts}/concepts.pkl
+  top_k_events_path: ${paths.data}/${sql.name}/top_k_events.parquet
+  code_count_path: ${paths.data}/${sql.name}/code_count.parquet
+  code_count_combined_path: ${paths.data}/bjc_merative/code_count.parquet
+  code_count_total_path: ${paths.data}/bjc_merative/code_count_total.pkl
+  code_count_age_path: ${paths.data}/bjc_merative/code_count_age_count.pkl
+  code_count_annotated_path: ${paths.data}/${sql.name}/code_count_annotated.parquet
+  characteristics: ${paths.data}/${sql.name}/characteristics
+  patient_order_path: ${paths.data}/${sql.name}/meds_legacy/patient_order.parquet
+  selected_vocab: ${paths.data}/selected_vocab
+  selected_vocab_map: ${paths.selected_vocab}/selected_vocab_map.pkl
+  notes_path: ${paths.data}/abstracts/abstracts-manual-10-yrs.xlsx
+  results_annotated: ${paths.root}/models/results_annotated
+  plots_annotated: ${paths.root}/models/plots_annotated
+  lm_finetunes: ${paths.root}/models/checkpoints/lm_finetunes
+  openai_cache: ${paths.data}/${sql.name}/openai_cache
+  ehrshot_path: ${paths.data}/ehrshot/ehrshot_meds
+
+data:
+  set_size:
+    train: 0.8
+    val: 0.1
+    test: 0.1
+
+
+sql:
+  export:
+    quantity: full # "full" normally
+    shard_size: 1000 # measured in patients, 1 patient ~= 1 0 KB
+    n_jobs: 16
+    code_match_order:
+      - SNOMED
+      - LOINC
+      - CPT4
+      - RxNorm
+
+
+limit_ds_size: 1.0
+
+model:
+  new_model_name: ""
+  max_epochs: 1
+  max_sample: 10
+  max_tokens: null
+  limit_train_batches: ${limit_ds_size}
+  limit_val_batches: 0 #${limit_ds_size}
+  limit_test_batches: ${limit_ds_size}
+  baseline_vocab_size: 16384
+  data_module: MEDSDataModule
+  early_stopping: loss_epoch
+  checkpoint: true
+  task: ~
+  optimizer:
+    name: SophiaG
+    lr: 1e-5
+    betas: [ 0.9, 0.999 ]
+    weight_decay: 0.01
+#    lr_muon: 0.02
+#    weight_decay_muon: 0.1
+  gate_penalty_weight: 0.001
+  lm:
+    clf_head: linear
+    terms:
+      - numbness
+      - dexterity
+      - falls
+      - neck pain
+      - cervical stenosis
+      - spinal cord compression
+      - balance
+      - imbalance
+      - gait
+      - walking
+      - hand function
+      - arm pain
+      - radiculopathy
+      - dropping
+      - tingling
+      - paresthesia
+      - burning sensation
+      - weakness
+      - clumsiness
+      - hand incoordination
+      - grip weakness
+      - falls
+      - balance problems
+      - imbalance
+      - unsteady gait
+      - gait instability
+      - neck pain
+      - arm pain
+      - Hoffmann’s sign
+      - difficulty buttoning shirts
+      - writing difficulty
+      - loss of coordination
+
+
+
+
+train:
+  dataloader_workers: 8
+  accumulate_grad_batches: 5
+  skip_above_measurements: 8192 # Skip above this # of events
+  prompt: "Read the following clinical notes of a patient: {input} Based on this history, will the patient have a higher risk of degenerative cervical myelopathy? Choice: yes/no. Answer: {output}"
+  prompt_completion: "You will be given a series of clinical notes from a patient, and are tasked with judging whether this patient has a higher risk of degenerative cervical myelopathy. You must answer yes or no, one word only."
+  prompt_annotation: "You will be given a series of excerpts from a patient's clinical notes, and are tasked with determining {task_name}. You must choose one answer: {task_answers}. Here is the note: {input}. Please answer using only one number from [{task_answers}]. Here is my response: "
+  prompt_annotation_examples: "You will be given a series of excerpts from a patient's clinical notes evaluating degenerative cervical myelopathy. {negative_positive_examples}. You are tasked with determining {task_name}. You must choose one answer: {task_answers}. Here is the note: {input}. Please answer using only one number from [{task_answers}]. Here is my response: "
+  annotation_positive_negative_examples: 1
+  early_stopping:
+    patience: 3
+
+plot:
+  metrics: # Metrics to plot
+    - aurocs
+    - auprcs
+    - ppvs
+
+  names:
+    aurocs: AUROC
+    auprcs: AUPRC
+    ppvs: PPV
+    n: Number of Patients
+    lr_pos: LR+
+
+    merative: Merative
+    bjc: BJC HealthCare
+    bjc_merative: BJC + Merative
+    mimic-iv: MIMIC-IV + Notes
+
+    oov_ratio: Out-of-Vocabulary Ratio
+    oov_count: Out-of-Vocabulary Tokens
+    age: Patient Age
+    age_at_diag nosis: Age at Diagnosis
+    encounter_count_neurosurgery: Neurosurgery/Orthopaedics Encounter Count
+    encounter_count: Encounter Count
+    alcohol_use: Alcohol Use
+    tobacco_use: Tobacco Use
+    std_insurance_type: Insurance Type
+    std_gender: Gender
+    gender_source_value: Gender
+    race_source_value: Race
+    std_race: Race
+    ethnicity_source_value: Ethnicity
+    bmi: Body Mass Index
+    new-lcm-model: ConceptEHR$_\text{?}$
+    new-lcm-model-4k: ConceptEHR$_\text{XL}$
+    new-lcm-model-12k: ConceptEHR$_\text{?}$
+    new-lcm-model-12k-flat: ConceptEHR$_\text{?}$
+    ethos: ETHOS
+    corebehrt: CoreBEHRT
+    cehrbert: CEHRBERT
+    clmbr-t-random: clmbr-t
+    count-based-nn: Count-Based NN
+    ehrmamba: EHRMamba
+    dcm-few-shot: CSM EHRs Few-Shot
+    dcm-full: CSM EHRs
+    dcm-full-notes: CSM EHRs + Notes
+    readmission_30d: 30D Readmission
+    mortality: Mortality
+    los_7d: 7D Length-of-Stay
+    discharge_nonhome: Non-home Discharge
+    mortality_30d: 30D Mortality
+
+
+# Arguments
+profile: false
+debug: false
+labels_only: false
+shards_only: false
+
+notes: null
+validation_only: false # For evaluation
+cross_eval: false # Override checkpoint config w/ current config's sql config.
+interpret_max: 10000
+
+
+logging:
+  project: dcm-modeling
+  hyperparameters:
+    model_name: ${model.model_name_nice}
+    dataset: ${sql.name}
+    upper_days: ${horizon.upper.days}
+    lower_days: ${horizon.lower.days}
+    filters: ${filters.name}
+    notes: ${notes}
+    max_sample: ${model.max_sample}
+
+patient_order_path: null  # Path to patient_order.parquet from extract_patient_order.py
+wandb_run: null
+
+
+checkpoint_name_elements:
+  - ${model.model_name_nice}
+  - ${horizon.upper.days}
+  - ${horizon.lower.days}
+  - ${filters.name}
+  - ${notes}
+

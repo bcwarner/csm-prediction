@@ -1,0 +1,24 @@
+lightning_module: CombinedLightningModule
+model_name_nice: biogpt-clmbr-sts # <---- change this
+batch_size: 1
+meds_version: "0.1.0"
+max_epochs: 10
+
+gradient_clip_val: 5.0
+optimizer:
+  warmup_steps: 100
+  name: AdamW
+  lr: 0.0000284405263745466
+
+lm:
+  pretrained_model_name: ${paths.lm_finetunes}/abstracts_microsoft_biogpt_2025-02-03
+  base_tokenizer: microsoft/biogpt
+  freeze: false
+  max_tokens: 1024
+  sim_model: bcwarner/PubMedBERT-base-uncased-sts-combined
+  clf_head: linear
+  peft: false
+ehr:
+  pretrained_model_name: ${paths.checkpoints}/clmbr-t-5k-dcm_180_knn-embed_2026-03-27.ckpt
+  model_class: StanfordShahLab/clmbr-t-base
+  new_model_name: clmbr-t-5k-dcm

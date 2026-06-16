@@ -1,0 +1,45 @@
+[submodule "Sophia"]
+	path = Sophia
+	url = https://github.com/Liuhong99/Sophia
+[submodule "baselines/BEHRT"]
+	path = baselines/BEHRT
+	url = https://github.com/deepmedicine/BEHRT.git
+[submodule "baselines/Targeted-BEHRT"]
+	path = baselines/Targeted-BEHRT
+	url = https://github.com/deepmedicine/Targeted-BEHRT
+[submodule "baselines/odyssey"]
+	path = baselines/odyssey
+	url = https://github.com/VectorInstitute/odyssey
+[submodule "baselines/GenHPF"]
+	path = baselines/GenHPF
+	url = https://github.com/hoon9405/GenHPF
+[submodule "baselines/cehrbert"]
+	path = baselines/cehrbert
+	url = https://github.com/cumc-dbmi/cehrbert
+[submodule "large_concept_model"]
+	path = large_concept_model
+	url = https://github.com/facebookresearch/large_concept_model
+[submodule "baselines/large_concept_model"]
+	path = baselines/large_concept_model
+	url = https://github.com/facebookresearch/large_concept_model
+[submodule "baselines/EHR"]
+	path = baselines/EHR
+	url = https://github.com/FGA-DIKU/EHR
+[submodule "SONAR"]
+	path = SONAR
+	url = https://github.com/facebookresearch/SONAR.git
+[submodule "baselines/sonar"]
+	path = baselines/sonar
+	url = https://github.com/facebookresearch/SONAR.git
+[submodule "baselines/sentence_segmenter_MIMIC"]
+	path = baselines/sentence_segmenter_MIMIC
+	url = https://github.com/dongfang91/sentence_segmenter/
+[submodule "baselines/Muon"]
+	path = baselines/Muon
+	url = https://github.com/KellerJordan/Muon
+[submodule "baselines/femr"]
+	path = baselines/femr
+	url = https://github.com/som-shahlab/femr.git
+[submodule "baselines/ethos-paper"]
+	path = baselines/ethos-paper
+	url = https://github.com/ipolharvard/ethos-paper

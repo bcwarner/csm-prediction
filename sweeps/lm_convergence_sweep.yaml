@@ -1,0 +1,51 @@
+program: train.py
+method: bayes
+project: dcm-modeling
+metric:
+  goal: maximize
+  name: val/auprc
+
+# Convergence sweep for BioGPT full fine-tune (no LoRA).
+# BioGPT uses peft=false and freeze=false; there is no lora_config.
+# Restricted to 1 epoch per run to stay within compute budget; warmup_steps
+# is fixed (weak signal at 1 epoch) and weight_decay uses the config.yaml default.
+
+parameters:
+  model:
+    value: notes/biogpt-notes-only-sts
+
+  model.optimizer.name:
+    values: [AdamW, SophiaG]
+
+  # Learning rate: log-uniform over a range appropriate for full fine-tuning
+  # of a smaller model (~1.5B params).
+  model.optimizer.lr:
+    distribution: log_uniform_values
+    min: 0.000001   # 1e-6
+    max: 0.0001     # 1e-4
+
+  # Gradient clipping.  0.0 = no clipping (Lightning convention).
+  # Not defined in config.yaml or the model config, so use + prefix.
+  +model.gradient_clip_val:
+    values: [0.0, 1.0, 5.0]
+
+  # Class-balance sampling weight for the majority class.
+  model.max_sample:
+    values: [1, 5, 10]
+
+  # Fixed: 1 epoch only — enough signal for LR/optimizer at this compute budget.
+  # warmup_steps fixed at a mid-range default; weight_decay uses config.yaml default (0.01).
+  model.max_epochs:
+    value: 1
+  +model.optimizer.warmup_steps:
+    value: 100
+  model.checkpoint:
+    value: false
+  model.limit_test_batches:
+    value: 0
+
+command:
+  - ${env}
+  - python
+  - ${program}
+  - ${args_no_hyphens}
